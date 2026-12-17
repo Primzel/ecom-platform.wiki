@@ -64,4 +64,4 @@ Not imported: combinations/variants, customers, orders.
 | Warning `skipped N categories` | The shop returned an error for those categories (often the hidden Root); the import continues |
 | `Refusing to import into the public schema` | Pass `--schema=<tenant>` (the make target does) |
 
-Design and acceptance criteria: issue #46.
+Design and acceptance criteria: [issue #46](https://github.com/Primzel/ecom-platform/issues/46).
