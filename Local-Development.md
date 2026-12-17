@@ -14,6 +14,7 @@ make dev.setup schema=<schema> email=<email>     # also populate countries, coll
 | `make dev.collectstatic.all` | Re-upload static files for every tenant (one process per schema) |
 | `make dev.wait_for_localstack` | Wait for LocalStack; fail if its init script errored |
 | `make dev.import.prestashop` | Import a PrestaShop catalogue (see [[PrestaShop Import|PrestaShop-Import]]) |
+| `make dev.import.wordpress` | Import a WooCommerce catalogue (see [[WordPress Import|WordPress-Import]]) |
 
 ## `.local.env`
 

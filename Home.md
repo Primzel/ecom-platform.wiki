@@ -6,5 +6,6 @@ Django + django-oscar multi-tenant (django-tenants, one Postgres schema per stor
 
 - [[Local Development|Local-Development]]: one-command setup, `.local.env`, LocalStack S3, static files
 - [[PrestaShop Import|PrestaShop-Import]]: importing a PrestaShop catalogue into a tenant
+- [[WordPress Import|WordPress-Import]]: importing a WooCommerce catalogue into a tenant
 
 The README in the repository has the full command reference and the AWS deployment guide.
