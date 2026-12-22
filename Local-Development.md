@@ -35,6 +35,10 @@ Never commit `.local.env`. It holds tokens.
 - Browsing a tenant on another hostname? Add it to `S3_CORS_ORIGINS`, then run `docker compose up -d --force-recreate localstack`.
 - Postgres data persists in a named volume. LocalStack S3 data does not persist on the free tier, so run `make dev.collectstatic.all` after LocalStack is recreated.
 
+## Test data
+
+`make dev.seed schema=<schema>` seeds a store with `ACME-TEST` products, stock, payment and shipping methods and users. See [[Sandbox test data|Sandbox-test-data]].
+
 ## Troubleshooting
 
 | Symptom | Fix |
