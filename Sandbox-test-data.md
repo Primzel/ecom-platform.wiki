@@ -101,7 +101,7 @@ Prices use `OSCAR_DEFAULT_CURRENCY`.
 | ACME-TEST Stripe | stripe | with keys | USD, factor 100 |
 | ACME-TEST Stripe JPY | stripe | no | Zero-decimal currency, factor 1; switch on to test |
 | ACME-TEST PayPal | paypal | with keys | USD |
-| ACME-TEST Easypaisa | easypaisa | never | Its client posts to the production URL (issue #65, finding F1) |
+| ACME-TEST Easypaisa | easypaisa | never | Its client posts to the production URL (#72; fixed in [#76](https://github.com/Primzel/ecom-platform/pull/76): active only with sandbox keys and a non-production `EASYPAISA_ENDPOINT_URL`) |
 | ACME-TEST Inactive | cod | no | Hidden at checkout |
 
 **Sandbox keys** come from `.local.env` (git-ignored); see `.local.env.example`:
@@ -167,16 +167,16 @@ Checkout as `customer@example.test`:
 
 ## 5. Bugs the seed data exposes
 
-Found on the first run against the eggs theme; see issue #65 for details.
+Found on the first run against the eggs theme; see issue #65 for details. Each has its own issue; the fixes are in [#76](https://github.com/Primzel/ecom-platform/pull/76) (before/after screenshots there).
 
-| | Bug | Seen with |
-|---|---|---|
-| F3 | The eggs add-to-cart form doesn't render product options; a product with a required option can't be bought ("This field is required." with no field) | `ACME-TEST-STD-OPTIONS` |
-| F4 | Shipping country restrictions are ignored: `apps/shipping/repository.py` returns every method, so "International" is offered for a UK address | `acme-test-intl` |
-| F5 | Payment step shows the gateway name, not the method title, so two COD methods look identical | `ACME-TEST COD` / `COD + fee` |
-| F6 | `eggs/.../partials/cod.html` hard-codes `id="cod-form"`: with two COD methods every Select button submits the first, so "COD + fee" places a no-fee COD order | `ACME-TEST COD + fee` |
-| F7 | A new store has no `django.contrib.sites` row, so placing an order fails ("Site matching query does not exist"). The seeder adds one; store creation should too | any new store |
-| F8 | Unavailable standalone products (out of stock, allocated) show a price but no "Out of stock" label on cards | `ACME-TEST-STOCK-OUT` |
+| | Bug | Seen with | Issue |
+|---|---|---|---|
+| F3 | The eggs add-to-cart form doesn't render product options; a product with a required option can't be bought ("This field is required." with no field) | `ACME-TEST-STD-OPTIONS` | #67 |
+| F4 | Shipping country restrictions are ignored: `apps/shipping/repository.py` returns every method, so "International" is offered for a UK address | `acme-test-intl` | #68 |
+| F5 | Payment step shows the gateway name, not the method title, so two COD methods look identical | `ACME-TEST COD` / `COD + fee` | #69 |
+| F6 | `eggs/.../partials/cod.html` hard-codes `id="cod-form"`: with two COD methods every Select button submits the first, so "COD + fee" places a no-fee COD order | `ACME-TEST COD + fee` | #69 |
+| F7 | A new store has no `django.contrib.sites` row, so placing an order fails ("Site matching query does not exist"). The seeder adds one; store creation should too | any new store | #70 |
+| F8 | Unavailable standalone products (out of stock, allocated) show a price but no "Out of stock" label on cards | `ACME-TEST-STOCK-OUT` | #71 |
 
 ## Adding a scenario
 
