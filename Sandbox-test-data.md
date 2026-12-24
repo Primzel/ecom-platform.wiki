@@ -40,7 +40,7 @@ t.save()  # creates and migrates the schema
 Domain.objects.create(domain='acme-test.localhost', tenant=t, is_primary=True)
 ```
 
-Then `make dev.tenant_setup schema=acme_test` (static files) and `make dev.seed schema=acme_test`, and browse `http://acme-test.localhost:8081/`. Add the origin to `S3_CORS_ORIGINS` (see [[Local Development|Local-Development]]) so fonts load.
+Then `make dev.tenant_setup schema=acme_test` (static files), `make dev.themes` (pins the store to the eggs theme its banners, announcement bar and footer are made for) and `make dev.seed schema=acme_test`, and browse `http://acme-test.localhost:8081/`. Add the origin to `S3_CORS_ORIGINS` (see [[Local Development|Local-Development]]) so fonts load.
 
 ## 2. What you get
 

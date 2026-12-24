@@ -3,7 +3,7 @@
 ## One-command setup
 
 ```shell
-make dev.setup                                   # build + start stack, wait for DB, run migrate_schemas
+make dev.setup                                   # build + start stack, wait for DB, run migrate_schemas, install themes
 make dev.setup schema=<schema> email=<email>     # also populate countries, collectstatic, create superuser
 ```
 
@@ -13,6 +13,8 @@ make dev.setup schema=<schema> email=<email>     # also populate countries, coll
 | `make dev.up.run` | Start in the foreground with logs |
 | `make dev.collectstatic.all` | Re-upload static files for every tenant (one process per schema) |
 | `make dev.wait_for_localstack` | Wait for LocalStack; fail if its init script errored |
+| `make dev.themes` | Publish, install and approve every theme in `themes/`; pin stores that use `template_dir_name` (see [[Storefront Themes|Storefront-Themes]]) |
+| `make dev.theme name=<theme> schema=<schema>` | Theme dev loop: save a file, reload the page |
 | `make dev.import.prestashop` | Import a PrestaShop catalogue (see [[PrestaShop Import|PrestaShop-Import]]) |
 | `make dev.import.wordpress` | Import a WooCommerce catalogue (see [[WordPress Import|WordPress-Import]]) |
 
@@ -46,4 +48,6 @@ Never commit `.local.env`. It holds tokens.
 | `NoSuchBucket` | The init script failed: `docker logs localstack`, then recreate LocalStack |
 | Font blocked by CORS policy | Add the page's origin to `S3_CORS_ORIGINS` and recreate LocalStack |
 | `dev.collectstatic.all` fails | It prints the end of the failing tenant's output; a missing `.map` file means a theme references a source map that isn't shipped. Remove the `sourceMappingURL` comment |
+| Storefront shows the default Oscar templates | The store has no theme: run `make dev.themes`, or allow and pin a theme for it in the platform admin (**Storefront themes**) |
+| `ThemeUnavailable` / signature errors after recreating the container | The dev signing key lives in `~/.config/primzel/theme-dev-key` inside the container; run `make dev.themes` again to republish with the current key |
 | `Error 1` from `dev.wait_for_localstack` | LocalStack init state is `ERROR`; see `docker logs localstack` |
