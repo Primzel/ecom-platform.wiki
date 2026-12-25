@@ -4,6 +4,8 @@ Each store's look comes from a **theme**: a folder in `themes/<name>/` with a `t
 `static/`. Themes are not part of the app image. They are built into signed, versioned packages, published to a
 theme store, and every store is pinned to an exact version. Full reference: [docs/themes.md](https://github.com/Primzel/ecom-platform/blob/master/docs/themes.md).
 
+Stores can also upload their own themes, reviewed by the platform: see [[Custom Themes|Custom-Themes]].
+
 ## Local development
 
 ```shell
