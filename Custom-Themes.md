@@ -16,19 +16,49 @@ Platform and partner themes, which the platform team builds and signs in CI, are
 
 ## How it works
 
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Staff as Store staff
+    participant Dash as Store dashboard
+    participant Worker as Platform upload worker
+    actor Reviewer as Platform reviewer
+    actor Shopper
+
+    Staff->>Dash: Upload theme .zip
+    Dash->>Worker: Queue the job (file kept in quarantine, never served)
+    Worker->>Worker: Lint templates and JS, malware scan, sign with the store key
+    Worker-->>Dash: Version is Installed (or Failed, with the problems found)
+    Staff->>Dash: Preview (only the uploader sees it)
+    Staff->>Dash: Submit for review
+    Dash->>Reviewer: Version is Submitted
+    Reviewer->>Reviewer: Read report and diffs, open sandbox preview
+    alt Approve
+        Reviewer-->>Dash: Version is Approved, its files are published
+        Staff->>Dash: Make live
+        Dash-->>Shopper: Storefront uses the new theme
+    else Reject with a note
+        Reviewer-->>Dash: Version is Rejected, the note is shown to staff
+    end
+    opt Any time after going live
+        Staff->>Dash: Roll back to the previous version
+    end
 ```
-Store staff                     Platform                                Platform reviewer
-───────────                     ────────                                ─────────────────
-Upload .zip  ──────────────►  Quarantine (never served)
-                              Lint templates and JS
-                              Malware scan (ClamAV)
-                              Sign with the platform's store key
-Preview (only you see it) ◄── "Installed"
-Submit for review ──────────────────────────────────────────────────►  Review report, diff,
-                                                                        sandbox preview
-                              "Approved" ◄──────────────────────────── Approve  (or Reject with a note)
-Make live ───────────────────► Shoppers see the theme
-Roll back (any time)
+
+A version moves through these statuses. *Live* isn't a status: it means the store is pinned to an approved version.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Installed: upload passes lint, scan and signing
+    Installed --> Submitted: store staff submit
+    Submitted --> Approved: reviewer approves
+    Submitted --> Rejected: reviewer rejects with a note
+    Approved --> Revoked: superuser revokes (not live) or takedown (live)
+    Installed --> Archived: past the versions-kept limit
+    Rejected --> Archived: past the versions-kept limit
+    Revoked --> [*]
+    Archived --> [*]
 ```
 
 | Who | Where | What they can do |
@@ -306,6 +336,24 @@ and versions your plan allows, and the largest package.
 
 ![My themes: plan limits and the upload form](images/custom-themes/01-my-themes.jpg)
 
+What happens to an upload:
+
+```mermaid
+flowchart TD
+    A[Upload .zip] --> B{"Size, zip format<br/>and hourly limit"}
+    B -- too large or over limit --> X[Refused at once]
+    B -- ok --> C["Quarantine<br/>(never served)"]
+    C --> D[Package rules and lint]
+    D -- problems --> F[Failed:<br/>Problems found lists each one]
+    D -- clean --> E["Malware scan<br/>(ClamAV)"]
+    E -- found something --> F
+    E -- scanner down --> R["Retry with backoff<br/>up to 1 hour"]
+    R --> E
+    R -- still down --> F
+    E -- clean --> G[Sign with the store key]
+    G --> H[Installed]
+```
+
 Choose the `.zip` and press **Upload**. The upload is accepted straight away and processed in the background: lint,
 malware scan, signing. The **Recent uploads** table updates by itself.
 
@@ -364,8 +412,9 @@ Press **Make live**: every shopper now gets the new theme.
 ### Roll back
 
 **Roll back** puts the previous live version back at once. Any other **Approved** version in the list can be made
-live again too. Past the plan's *versions kept* limit, older versions are archived (never deleted) and can no longer
-be made live.
+live again too: approved versions are never archived. When a new upload would go past the plan's *versions kept*
+limit, the oldest **Installed** or **Rejected** versions are archived (never deleted) to make room; submitted,
+approved and live versions are kept, and if nothing can be archived the upload is refused.
 
 ### New versions
 
@@ -383,6 +432,20 @@ queue lists every submitted version with its store, version and when it was subm
 Open a version to see its review page:
 
 ![Review page](images/custom-themes/07-platform-review-detail.jpg)
+
+```mermaid
+flowchart TD
+    Q[Version in the review queue] --> S{Malware scan clean?}
+    S -- no --> RJ[Reject with a note]
+    S -- yes --> T{"Templates and JS diffs<br/>look right?"}
+    T -- no --> RJ
+    T -- yes --> P{"Sandbox preview:<br/>pages render and work?"}
+    P -- no --> RJ
+    P -- yes --> AP[Approve]
+    AP --> L[Store staff can make it live]
+    L -. problem found later .-> TD["Take down now:<br/>stores move back, version revoked"]
+    RJ --> N[Staff see the note and upload a fixed version]
+```
 
 ### What to check
 
