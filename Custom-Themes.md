@@ -20,28 +20,28 @@ Platform and partner themes, which the platform team builds and signs in CI, are
 sequenceDiagram
     autonumber
     actor Staff as Store staff
-    participant Dash as Store dashboard
-    participant Worker as Platform upload worker
-    actor Reviewer as Platform reviewer
+    participant Dash as Dashboard
+    participant Worker as Upload worker
+    actor Reviewer as Reviewer
     actor Shopper
 
-    Staff->>Dash: Upload theme .zip
-    Dash->>Worker: Queue the job (file kept in quarantine, never served)
-    Worker->>Worker: Lint templates and JS, malware scan, sign with the store key
-    Worker-->>Dash: Version is Installed (or Failed, with the problems found)
-    Staff->>Dash: Preview (only the uploader sees it)
+    Staff->>Dash: Upload .zip
+    Dash->>Worker: Queue job (quarantined)
+    Worker->>Worker: Lint, scan, sign
+    Worker-->>Dash: Installed (or Failed)
+    Staff->>Dash: Preview (only you)
     Staff->>Dash: Submit for review
-    Dash->>Reviewer: Version is Submitted
-    Reviewer->>Reviewer: Read report and diffs, open sandbox preview
+    Dash->>Reviewer: Submitted
+    Reviewer->>Reviewer: Report, diffs, sandbox
     alt Approve
-        Reviewer-->>Dash: Version is Approved, its files are published
+        Reviewer-->>Dash: Approved
         Staff->>Dash: Make live
-        Dash-->>Shopper: Storefront uses the new theme
+        Dash-->>Shopper: New theme
     else Reject with a note
-        Reviewer-->>Dash: Version is Rejected, the note is shown to staff
+        Reviewer-->>Dash: Rejected (note shown)
     end
     opt Any time after going live
-        Staff->>Dash: Roll back to the previous version
+        Staff->>Dash: Roll back
     end
 ```
 
@@ -49,14 +49,13 @@ A version moves through these statuses. *Live* isn't a status: it means the stor
 
 ```mermaid
 stateDiagram-v2
-    direction LR
-    [*] --> Installed: upload passes lint, scan and signing
+    [*] --> Installed: upload passes checks
     Installed --> Submitted: store staff submit
     Submitted --> Approved: reviewer approves
     Submitted --> Rejected: reviewer rejects with a note
-    Approved --> Revoked: superuser revokes (not live) or takedown (live)
-    Installed --> Archived: past the versions-kept limit
-    Rejected --> Archived: past the versions-kept limit
+    Approved --> Revoked: revoke or take down
+    Installed --> Archived: versions-kept limit
+    Rejected --> Archived: versions-kept limit
     Revoked --> [*]
     Archived --> [*]
 ```
